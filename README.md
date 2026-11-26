@@ -15,7 +15,9 @@ src
     |_webapp
        |_WEB-INF
           |_web.xml
-          |_DispatcherServlet-servlet.xml
+          |_spring
+          |  |_DispatcherServlet-context.xml
+          |  |_data-access.xml
           |_jsp
              |_welcome.jsp
 ```
@@ -75,29 +77,79 @@ JSTL (Jakarta Standard Tag Library) provides a set of jsp tags (e.g. `c:for, c:i
 </dependency>
 ```
 
+### 5. Hibernate - jpa provider (it includes jpa annotations)
+
+```xml
+<dependency>
+    <groupId>org.hibernate.orm</groupId>
+    <artifactId>hibernate-core</artifactId>     
+    <version>7.4.17.Final</version>
+</dependency>
+```
+
+### 7. Spring Data JPA
+Spring Data JPA is a set of libraries that provides helpful utilities for DB integration (JPA Repositories).
+
+```xml
+<dependency>
+    <groupId>org.springframework.data</groupId>
+    <artifactId>spring-data-jpa</artifactId>
+    <version>4.2.0-RC1</version>
+    <scope>compile</scope>
+</dependency>
+```
+
+### 6. H2 in memory database
+H2 is a lightweight in memory DB. This DB is used for storing data. In this project H2 works in Embedded mode. This dependency
+includes JDBC H2 driver.
+
+```xml
+<dependency>
+    <groupId>com.h2database</groupId>
+    <artifactId>h2</artifactId>
+    <version>2.5.252</version>
+</dependency>
+```
+
 ## web.xml file configuration
 
 ### 1. registering Dispatcher Servlet and binding with '/' path
 Dispatcher Servlet is a front controller, which is responsible for handling all incoming HTTP requests. We need to bind 
-Dispatcher Servlet with path /. It means that every HTTP requests will be processed by Dispatcher Servlet
+Dispatcher Servlet with path /. It means that every HTTP requests will be processed by Dispatcher Servlet.
+By default, <servlet-name>-servlet.xml file is read. We can change the location and name of this file using <init-param> 
+tag.
 
 ```xml
-<web-app>
-  <display-name>Archetype Created Web Application</display-name>
-
-  <servlet>
+<servlet>
     <servlet-name>DispatcherServlet</servlet-name>
     <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-  </servlet>
+    <init-param>
+        <param-name>contextConfigLocation</param-name>
+        <param-value>/WEB-INF/spring/DispatcherServlet-context.xml</param-value>
+    </init-param>
+    <load-on-startup>1</load-on-startup>
+</servlet>
 
-  <servlet-mapping>
-    <servlet-name>DispatcherServlet</servlet-name>
-    <url-pattern>/</url-pattern>
-  </servlet-mapping>
-</web-app>
+<servlet-mapping>
+<servlet-name>DispatcherServlet</servlet-name>
+<url-pattern>/</url-pattern>
+</servlet-mapping>
+```
+### 2. register servlet for H2
+
+In project H2 database is used. H2 provides web console for managing database. To make this console available we need to
+define H2 servlet. H2 provides `org.h2.server.web.JakartaWebServlet`. This servlet lets the H2 Console be used in a 
+standard servlet container such as Tomcat or Jetty.
+
+```xml
+<servlet>
+    <servlet-name>H2Console</servlet-name>
+    <servlet-class>org.h2.server.web.JakartaWebServlet</servlet-class>
+    <load-on-startup>1</load-on-startup>
+</servlet>
 ```
 
-## DispatcherServlet-servlet.xml configuration
+## DispatcherServlet-context.xml configuration
 
 ### 1. enabling spring-webmvc utilities 
 
@@ -131,14 +183,91 @@ us using easier and more logical template names in code.
 
 ### 4. HelloController.java configuration
 
-HelloController is a simple controller bean. This class is annotated with @Controller - this mean spring register it as
+HelloController is a simple controller bean. This class is annotated with `@Controller` - this mean spring register it as
 a Spring Bean and is responsible for its lifecycle. 
 
-Annotation @RequestMapping("/") says that every HTTP request with localhost:8080/SpringMVC/ is processed by this controller
+Annotation `@RequestMapping("/")` says that every HTTP request with localhost:8080/SpringMVC/ is processed by this controller
 
 The last important feature is `return "welcome"`. This return statement says that method should send welcome template.
-InternalResourceViewResolverBean is responsible for map this name into correct template (welcome.jsp).
+InternalResourceViewResolverBean is responsible for map this name into correct template (`welcome.jsp`).
 
+### 5. multiple spring context configuration files
+
+Spring bases on IoC architecture. If we want to create spring bean (spring manages lifecycle of this object) we need to
+declare it. In this project I would like to use xml-based declaration. [Point 3](#3-internalresourceviewresolver-bean-creation)
+shows `InternalResourceViewResolver` bean declaration. This bean is part of spring MVC. I would like to create more beans.
+Some of them are responsible for Data layer (connection with DB, DAO's, transactions management). 
+I would like to create new separate context file for this -> `data-access.xml`. It's very important to include this file in 
+`DispatcherServlet-context.xml` using following tag:
+
+```xml
+<import resource="/data-access.xml"/>
+```
+
+## data-access.xml configuration
+
+data-access.xml provides declarations of beans and directives for DB connection.
+
+### 1. jdbc namespace
+
+In this file new xml tags wil be used. These tags are part of jdbc schema:
+
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:jdbc="http://www.springframework.org/schema/jdbc"
+       xsi:schemaLocation="
+       http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd">
+```
+
+### 2. database initialization - EmbeddedDatabaseFactoryBean (spring jdbc)
+
+`EmbeddedDatabaseFactoryBean` bean is responsible for creating DB and running scripts. `type='H2'` indicates jdbc driver.
+It will automatically attempt to find this driver in classpath. This creates SimpleDataSource without pooling. This datasource
+can be injected to other beans.
+
+```xml
+<jdbc:embedded-database id="dataSource" type="H2" />
+```
+
+### 3. EntityManagerFactory configuration
+
+`LocalEntityManagerFactoryBean` is used for creating `EntityManager` instances. It will automatically inject persistence
+context into repositories beans. Defining `LocalEntityManagerFactroyBean` we need to specify some parameters:
+
+- `dataSource` - specifies which dataSource should be used to configuring database. In this project `<jdbc:embedded-database id="dataSource" type="H2" />`
+creates SimpleDataSource,
+
+
+- `jpaVendorAdapter` - bean which is used for specifying Hibernate properties,
+
+
+- `packageToScan` - specifies the package (and it's subpackages) that need to be scanned for registering `@Entity` classes.
+
+```xml
+<bean id="entityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+        <property name="dataSource" ref="dataSource" />
+        <property name="jpaVendorAdapter">
+            <bean class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter" />
+        </property>
+        <property name="jpaProperties">
+            <props>
+                <prop key="hibernate.dialect">
+                    org.hibernate.dialect.H2Dialect
+                </prop>
+                <prop key="hibernate.show_sql">true</prop>
+                <prop key="format_sql">false</prop>
+                <prop key="hibernate.hbm2ddl.auto">create-drop</prop>
+            </props>
+        </property>
+        <property name="packagesToScan">
+            <list>
+                <value>com.example</value>
+            </list>
+        </property>
+    </bean>
+```
 
 ## Tomcat (servlet container) configuration and starting developer instance
 
@@ -172,7 +301,7 @@ In browser type:
 http://localhost:8080/SpringMVC/
 ```
 
-# Domain model
+# Database diagram
 
 
 
