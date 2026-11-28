@@ -8,9 +8,7 @@
        http://www.springframework.org/schema/jdbc http://www.springframework.org/schema/jdbc/spring-jdbc.xsd
        http://www.springframework.org/schema/data/jpa https://www.springframework.org/schema/data/jpa/spring-jpa.xsd">
 
-    <jdbc:embedded-database id="dataSource" type="H2">
-<!--        <jdbc:script location="classpath:schema.sql"/>-->
-    </jdbc:embedded-database>
+    <jdbc:embedded-database id="dataSource" type="H2" />
 
     <bean id="entityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
         <property name="dataSource" ref="dataSource" />
@@ -25,6 +23,13 @@
                 <prop key="hibernate.show_sql">true</prop>
                 <prop key="format_sql">false</prop>
                 <prop key="hibernate.hbm2ddl.auto">create-drop</prop>
+                <prop key="hibernate.hbm2ddl.import_files">
+                    01-machine-table-init-data.sql,
+                    02-harvester-data-table-init-data.sql,
+                    03-sprayer-data-table-init-data.sql,
+                    04-tractor-data-table-init-data.sql,
+                    05-utility-data-table-init-data.sql
+                </prop>
             </props>
         </property>
         <property name="packagesToScan">

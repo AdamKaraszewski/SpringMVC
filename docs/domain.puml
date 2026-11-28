@@ -1,0 +1,84 @@
+@startuml
+
++class Address {
+-countryName: String
+-city: String
+-street: String
+-houseNumber: String
+}
+
++class Firma {
+-id: int
+-address: Address
+-machines: List<Machine>
+}
+
++class Machine {
+-number: String
+-department: Firma
+-machineType: List<MachineType>
+}
+
++enum MachineType {
++OPERATION_ROOM
++APPOINTMENT_ROOM
++RTG_ROOM
++CONSULTATION_ROOM
+}
+
+Machine o-- MachineType
+
+Firma o-- Address
+Firma o-- Machine
+
++abstract class MedicalEmployee {
+-employeeId: int,
+-firstName: String,
+-surname: String
+}
+
++class Doctor {
+}
+
++class Nurse {
+}
+
++class RTGExpert {
+}
+
+MedicalEmployee <|-- Doctor
+MedicalEmployee <|-- Nurse
+MedicalEmployee <|-- RTGExpert
+
++class Patient {
+-id: int
+-firstName: String
+-surname: String
+-address: Address
+-dateOfBirth: Date
+-registrationDate: Date
+}
+
+Patient o-- Address
+
++class AppointmentSlot {
+-appointmentSlotId: int
+-date: Date
+-hospitalRoom: HospitalRoom
+-medicalEmployee: List<MedicalEmployee>
+}
+
+AppointmentSlot o-- HospitalRoom
+AppointmentSlot o-- MedicalEmployee
+
++class SlotReservation {
+-id: int
+-creationDate: Date
+-appointmentSlot: AppointmentSlot
+-patient: Patient
+}
+
+SlotReservation o-- AppointmentSlot
+SlotReservation o-- Patient
+
+@enduml

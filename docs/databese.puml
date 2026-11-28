@@ -1,0 +1,82 @@
+@startuml
+entity MACHINE {
+  * ** ID: integer <<generated>> **
+  --
+  * NAME: varchar(255)
+
+}
+
+entity MACHINE_TYPE {
+  * ** ID: integer <<generated>> **
+  --
+  * MACHINE_ID: integer <<FK>>
+  * TYPE: varchar(255)
+}
+
+entity TractorMachineData {
+  * ** id: integer <<generated>> <<FK>>**
+  --
+  * petrol: varchar(255)
+  * weight: integer
+  * pump_efficiency: integer
+  * engine_power: integer
+  * loadLimit: integer
+  --
+  * machine_machine_type: integer <<FK>>
+}
+
+entity HarvesterMachineData {
+  * ** machine_machine_type_id: integer <<generated>> <<FK>>**
+  --
+  * petrol: varchar(255)
+  * collect_efficiency: varchar(255)
+}
+
+entity UtilityMachineData {
+  * ** machine_machine_type_id: integer <<generated>> <<FK> **
+  --
+  * utility_description: varchar(255)
+}
+
+entity SprayerMachineData {
+  * ** machine_machine_type_id: integer <<generated>> <<FK>>**
+  --
+  * efficiency: varchar(255)
+  * capacity: integer
+}
+
+'entity Client {
+'  * ** id: integer <<generated>> **
+'}
+'
+'entity ClientClientType {
+'  * ** id: integer <<generated>> **
+'  --
+'  * client_id: integer <<FK>>
+'  * client_type: varchar(255)
+'}
+'
+'entity PrivateClientTypeData {
+' * ** id: integer <<generated>> **
+' --
+' * first_name: varchar(255)
+' * last_name: varchar(255)
+' * phone_number varchar(255)
+'}
+'
+'entity CompanyClientTypeData {
+' * ** id: integer <<generated>> **
+' --
+' * company_name: varchar(255)
+' * phone_number: varchar(255)
+' * financial_transaction_id: varchar(255)
+'}
+
+Machine ||--|| MACHINE_TYPE
+MACHINE_TYPE ||--|| TractorMachineData
+MACHINE_TYPE ||--|| HarvesterMachineData
+MACHINE_TYPE ||--|| UtilityMachineData
+MACHINE_TYPE ||--|| SprayerMachineData
+
+
+@enduml

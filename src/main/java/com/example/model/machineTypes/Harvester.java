@@ -1,13 +1,14 @@
 package com.example.model.machineTypes;
 
-import com.example.model.MachineType;
+import com.example.model.Machine;
 import jakarta.persistence.*;
 
 @Entity
-@PrimaryKeyJoinColumn(name = "MACHINE_TYPE_ID",
-        foreignKey = @ForeignKey(name = "FK_HARVESTER_DATA_TO_MACHINE_TYPE"))
+@PrimaryKeyJoinColumn(name = "MACHINE_ID",
+        foreignKey = @ForeignKey(name = "FK_HARVESTER_DATA_TO_MACHINE"))
 @Table(name = "HARVESTER_DATA")
-public class TypeHarvester extends MachineType {
+@DiscriminatorValue("HARVESTER")
+public class Harvester extends Machine {
 
     @Column(name = "PETROL_TYPE")
     private String petrol;
@@ -16,9 +17,9 @@ public class TypeHarvester extends MachineType {
     private String efficiency;
 
     // no-args constructor is required by hibernate
-    public TypeHarvester() {}
+    public Harvester() {}
 
-    public TypeHarvester(String petrol, String collectEfficiency) {
+    public Harvester(String petrol, String collectEfficiency) {
         this.petrol = petrol;
         this.efficiency = collectEfficiency;
     }
