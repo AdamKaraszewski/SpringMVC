@@ -1,25 +1,30 @@
-# SpringMVC - startup xml configuration
+# SpringMVC - configuration
 Spring MVC projects for educational purposes.
 
 This project presents a simple web application, which is build using spring MVC and xml configuration.
 
 ```text
-src
- |_main
-    |_java
-    |  |_com
-    |     |_example
-    |        |_controllers
-    |           |_HelloController.java 
-    |_resources 
-    |_webapp
-       |_WEB-INF
-          |_web.xml
-          |_spring
-          |  |_DispatcherServlet-context.xml
-          |  |_data-access.xml
-          |_jsp
-             |_welcome.jsp
+main
+|_src
+| |_main
+|   |_java
+|   |  |_com
+|   |     |_example
+|   |        |_controllers
+|   |           |_HelloController.java 
+|   |_resources 
+|   |_webapp
+|      |_WEB-INF
+|         |_web.xml
+|         |_spring
+|         |  |_DispatcherServlet-context.xml
+|         |  |_data-access.xml
+|         |  |_services-context.xml
+|         |_jsp
+|            |_welcome.jsp
+|_tests
+   |_java
+      |_SpringContextAndJpaRepositoriesIntegrationTests
 ```
 
 ## pom.xml file configuration
@@ -111,6 +116,32 @@ includes JDBC H2 driver.
 </dependency>
 ```
 
+### 7. JUnit 
+
+JUnit provides sets of utilities for code testing (e.g. @Test)
+
+```xml
+<dependency>
+    <groupId>org.junit.jupiter</groupId>
+    <artifactId>junit-jupiter</artifactId>
+    <version>5.14.4</version>
+    <scope>test</scope>
+</dependency>
+```
+
+### 8. Spring Test
+
+Spring test package provides utilities, that allows creating tests that depend on Spring Context.
+
+```xml
+<dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-test</artifactId>
+    <version>7.1.0</version>
+    <scope>test</scope>
+</dependency>
+```
+
 ## web.xml file configuration
 
 ### 1. registering Dispatcher Servlet and binding with '/' path
@@ -135,6 +166,7 @@ tag.
 <url-pattern>/</url-pattern>
 </servlet-mapping>
 ```
+
 ### 2. register servlet for H2
 
 In project H2 database is used. H2 provides web console for managing database. To make this console available we need to
@@ -196,12 +228,13 @@ InternalResourceViewResolverBean is responsible for map this name into correct t
 Spring bases on IoC architecture. If we want to create spring bean (spring manages lifecycle of this object) we need to
 declare it. In this project I would like to use xml-based declaration. [Point 3](#3-internalresourceviewresolver-bean-creation)
 shows `InternalResourceViewResolver` bean declaration. This bean is part of spring MVC. I would like to create more beans.
-Some of them are responsible for Data layer (connection with DB, DAO's, transactions management). 
-I would like to create new separate context file for this -> `data-access.xml`. It's very important to include this file in 
-`DispatcherServlet-context.xml` using following tag:
+Some of them are responsible for Data layer (connection with DB, DAO's, transactions management) and some for service layer. 
+I would like to create new separate context files for data layer -> `data-access.xml` and for service layer -> `services-context.xml`
+It's very important to include those files in `DispatcherServlet-context.xml` using following tag:
 
 ```xml
-<import resource="/data-access.xml"/>
+<import resource="/services-context.xml" />
+<import resource="/data-access.xml" />
 ```
 
 ## data-access.xml configuration
@@ -266,8 +299,30 @@ creates SimpleDataSource,
                 <value>com.example</value>
             </list>
         </property>
-    </bean>
+</bean>
 ```
+
+### Transaction management 
+
+We need to bind dataSource with transaction manager.
+
+```xml
+<bean id="txManager" class="org.springframework.orm.jpa.JpaTransactionManager">
+    <property name="dataSource" ref="dataSource" />
+</bean>
+```
+
+Then we need to activate @Transactional annotation.
+
+```xml
+<tx:annotation-driven transaction-manager="txManager" />
+```
+
+## Integration tests 
+
+There is a SpringContextAndJpaRepositoriesTest class in the project. This class will be used for testing Jpa Repositories.
+Spring framework provides Spring Context that is responsible core element of this framework. We need to provide this context
+to tests. 
 
 ## Tomcat (servlet container) configuration and starting developer instance
 

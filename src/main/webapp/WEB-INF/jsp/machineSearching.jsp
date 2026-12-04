@@ -14,65 +14,79 @@
 <script>
 
 </script>
+
 <body>
 <div class="container">
 
     <!-- CRITERIA INPUT SECTION -->
     <!-- Submit button automatically sends get request with specified parameters -->
-    <form>
-        <!-- this input TEXT is bound with name parameter. SearchCriteria -->
-        <label for="machineNameId">Machine name</label>
-        <input name="machineName" type="text" id="machineNameId"/>
-        <!-- this input CHECKBOX is bound with machineType parameter. SearchCriteria -->
-<!--        <c:forEach items="${availableMachineTypes}" var="machineType" varStatus="status">-->
-<!--            <div class="form-check">-->
-<!--                <input class="form-check-input" type="checkbox" value="test" id="${machineType}">-->
-<!--            </div>-->
-<!--        </c:forEach>-->
+    <form class="row gy-2 gx-3 align-items-center mt-2">
+        <div class="col-auto">
+            <input name="name" type="text" id="machineNameId" class="form-control" placeholder="machine's name"/>
+        </div>
+        <div class="col-auto">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="type" value="HARVESTER" id="harvesterCheckbox" ${isHarvesterFilterSelected ? "checked" : ""}>
+                <label for="harvesterCheckbox">HARVESTER</label>
+            </div>
+        </div>
+        <div class="col-auto">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="type" value="SPRAYER" id="sprayerCheckbox" ${isSprayerFilterSelected ? "checked" : ""}>
+            <label for="sprayerCheckbox">SPRAYER</label>
+        </div>
+        </div>
+        <div class="col-auto">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="type" value="TRACTOR" id="tractorCheckbox" ${isTractorFilterSelected ? "checked" : ""}>
+            <label for="tractorCheckbox">TRACTOR</label>
+        </div>
+        </div>
+        <div class="col-auto">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="type" value="UTILITY" id="utilityCheckbox" ${isUtilityFilterSelected ? "checked" : ""}>
+            <label for="utilityCheckbox">UTILITY</label>
+        </div>
+        </div>
         <!-- this input HIDDEN is bound with page parameter. It is always 0 because we start for new Page SearchCriteria -->
-
+        <input type="hidden" name="page" value="0">
         <!-- this input HIDDEN is bound with pageSize parameter. SearchCriteria -->
-
+        <input type="hidden" name="size" value="${selectedPageSize}">
         <!-- SUBMIT BUTTON -->
+        <div class="col-auto">
+        <input type="submit" class="btn btn-primary" value="Search" />
+        </div>
     </form>
 
     <!-- DISPLAY CONTENT SECTION -->
-<!--    <div class="list-group">-->
-<!--        <c:forEach items="${pageDTO.content}" var="hospitalRoom">-->
-<!--            <a href="#" class="list-group-item list-group-item-action">-->
-<!--                <div class="d-flex w-100 justify-content-between">-->
-<!--                    <h5 class="mb-1">Room ${hospitalRoom.roomNumber}</h5>-->
-<!--                    <small>${hospitalRoom.hospitalName}</small>-->
-<!--                </div>-->
-<!--                <p class="mb-1">-->
-<!--                    <c:forEach items="${hospitalRoom.roomTypes}" var="roomType" varStatus="roomTypeStatus">-->
-<!--                        ${roomType}-->
-<!--                        <c:if test="${!roomTypeStatus.last}">, </c:if>-->
-<!--                    </c:forEach>-->
-<!--                </p>-->
-<!--            </a>-->
-<!--        </c:forEach>-->
-<!--    </div>-->
+    <div class="list-group">
+        <c:forEach items="${content}" var="machine">
+            <a href="#" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">${machine.name}</h5>
+                    <span class="badge text-bg-primary rounded-pill">${machine.type}</span>
+                </div>
+                <p class="mb-1">Some placeholder content in a paragraph.</p>
+            </a>
+        </c:forEach>
+    </div>
 
     <!-- PAGINATION SECTION -->
-<!--    <form>-->
-<!--        <select name="pageSize" onchange="this.form.submit()">-->
-<!--            <option value="5" selected>5</option>-->
-<!--            <option value="10">10</option>-->
-<!--            <option value="20">20</option>-->
-<!--        </select>-->
-<!--    <nav class="mt-2" aria-label="Page navigation example">-->
-<!--        <ul class="pagination justify-content-end">-->
-<!--            <li class="page-item ${isFirstPage ? 'disabled' : ''}">-->
-<!--                <a class="page-link" href="?page=${previousPage}">Previous</a>-->
-<!--            </li>-->
-<!--            <li class="page-item disabled"><a class="page-link">${indexOfFirstElementInContent} - ${indexOfLastElementInContent} of ${totalElements}</a></li>-->
-<!--            <li class="page-item ${isLastPage ? 'disabled' : ''}">-->
-<!--                <a class="page-link">Next</a>-->
-<!--            </li>-->
-<!--        </ul>-->
-<!--    </nav>-->
-<!--    </form>-->
+    <nav class="mt-2" aria-label="Page navigation example">
+        <ul class="pagination justify-content-end">
+            <li class="page-item ${isFirstPage ? 'disabled' : ''}">
+                <a class="page-link" href="${isFirstPage ? '' : prevPageLink}"> Previous</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link">
+                    [ ${indexOfFirstElement} - ${indexOfLastElement} ] / ${totalElements}
+            </a>
+            </li>
+            <li class="page-item ${isLastPage ? 'disabled' : ''}">
+                <a class="page-link" href="${isLastPage ? '' : nextPageLink}">Next</a>
+            </li>
+        </ul>
+    </nav>
 
 </div>
 

@@ -1,18 +1,16 @@
 package com.example.dtos;
 
-import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseFactoryBean;
-
 import java.util.List;
 
 public class PageDTO<T> {
-    private final int totalElements;
+    private final long totalElements;
     private final boolean isFirstPage;
     private final boolean isLastPage;
     private final List<T> content;
     private final int indexOfFirstElement;
     private final int indexOfLastElement;
 
-    public int getTotalElements() {
+    public long getTotalElements() {
         return totalElements;
     }
 
@@ -37,7 +35,7 @@ public class PageDTO<T> {
     }
 
     public PageDTO(
-            int totalElements,
+            long totalElements,
             boolean isFirstPage,
             boolean isLastPage,
             List<T> content,

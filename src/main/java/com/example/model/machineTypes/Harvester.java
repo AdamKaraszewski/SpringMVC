@@ -1,6 +1,7 @@
 package com.example.model.machineTypes;
 
 import com.example.model.Machine;
+import com.example.model.MachineType;
 import jakarta.persistence.*;
 
 @Entity
@@ -19,7 +20,8 @@ public class Harvester extends Machine {
     // no-args constructor is required by hibernate
     public Harvester() {}
 
-    public Harvester(String petrol, String collectEfficiency) {
+    public Harvester(String name, String model, String description, String petrol, String collectEfficiency) {
+        super(name, model, description, MachineType.HARVESTER);
         this.petrol = petrol;
         this.efficiency = collectEfficiency;
     }

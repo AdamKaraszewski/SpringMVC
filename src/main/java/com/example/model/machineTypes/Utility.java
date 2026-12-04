@@ -1,6 +1,7 @@
 package com.example.model.machineTypes;
 
 import com.example.model.Machine;
+import com.example.model.MachineType;
 import jakarta.persistence.*;
 
 @Entity
@@ -15,6 +16,11 @@ public class Utility extends Machine {
 
     // no-args constructor is required by hibernate
     public Utility() {}
+
+    public Utility(String name, String model, String description, String utilityDescription) {
+        super(name, model, description, MachineType.UTILITY);
+        this.utilityDescription = utilityDescription;
+    }
 
     public String getUtilityDescription() {
         return utilityDescription;
